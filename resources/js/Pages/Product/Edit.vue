@@ -1,14 +1,21 @@
 <script setup>
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout.vue';
+import ConfirmDialog from '@/Components/ConfirmDialog.vue';
 import ProductForm from './ProductForm.vue';
+import { ref } from 'vue';
 import { Head, Link, useForm, router } from '@inertiajs/vue3';
 
-const deleteRow = (id) => {
-    if (window.confirm("Are you sure?")) {
-        router.delete(route('products.destroy', id), {
-            preserveScroll: true
-        })
-    }
+const confirmingDelete = ref(false)
+const deleting = ref(false)
+
+const deleteProduct = () => {
+    router.delete(route('products.destroy', props.product.id), {
+        onStart: () => { deleting.value = true },
+        onFinish: () => {
+            deleting.value = false
+            confirmingDelete.value = false
+        },
+    })
 }
 
 const props = defineProps({
@@ -52,12 +59,20 @@ const update = () => {
                                     <button type="submit" class="text-white bg-blue-700 hover:bg-blue-800 focus:ring-4 focus:outline-none focus:ring-blue-300 font-medium rounded-lg text-sm px-5 py-2.5 text-center">Update</button>
                                     <Link :href="route('products.index')" class="text-gray-900 bg-white border border-gray-300 focus:outline-none hover:bg-gray-100 focus:ring-4 focus:ring-gray-200 font-medium rounded-lg text-sm px-5 py-2.5">Cancel</Link>
                                 </div>
-                                <a href="#" class="font-medium text-red-600 hover:underline" @click.prevent="deleteRow(product.id)">Delete</a>
+                                <a href="#" class="font-medium text-red-600 hover:underline" @click.prevent="confirmingDelete = true">Delete</a>
                             </div>
                         </ProductForm>
                     </div>
                 </div>
             </div>
         </div>
+        <ConfirmDialog
+            :show="confirmingDelete"
+            :title="'Delete “' + product.name + '”?'"
+            message="This product will be permanently deleted."
+            confirm-label="Delete product"
+            :processing="deleting"
+            @confirm="deleteProduct"
+            @close="confirmingDelete = false" />
     </AuthenticatedLayout>
 </template>

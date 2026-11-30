@@ -5,27 +5,52 @@ import Pagination from '@/Components/Pagination.vue';
 import Sortable from '@/Components/Sortable.vue';
 import Checkbox from '@/Components/Checkbox.vue';
 import CheckAll from '@/Components/CheckAll.vue';
+import ConfirmDialog from '@/Components/ConfirmDialog.vue';
 import BulkEdit from './BulkEdit.vue';
 import { Head, Link, router } from '@inertiajs/vue3';
 
 const selectedIds = ref([])
 const showModal = ref(false)
 
-const deleteRow = (id) => {
-    if (window.confirm("Are you sure?")) {
-        router.delete(route('products.destroy', id), {
-            preserveScroll: true
-        })
-    }
+// Delete confirmation: `pending` keeps its text while the dialog animates closed.
+const confirmOpen = ref(false)
+const deleting = ref(false)
+const pending = ref({ title: '', message: '', confirmLabel: '', url: '', onSuccess: () => {} })
+
+const askToDelete = (details) => {
+    pending.value = { onSuccess: () => {}, ...details }
+    confirmOpen.value = true
 }
 
+const deleteRow = (product) => askToDelete({
+    title: `Delete “${product.name}”?`,
+    message: 'This product will be permanently deleted.',
+    confirmLabel: 'Delete product',
+    url: route('products.destroy', product.id),
+})
+
 const deleteSelected = () => {
-    if (window.confirm("Are you sure to delete selected products?")) {
-        router.delete(route('products.bulk-destroy', selectedIds.value.join(',')), {
-            preserveScroll: true,
-            onSuccess: () => selectedIds.value = []
-        })
-    }
+    const count = selectedIds.value.length
+    const what = `${count} product${count === 1 ? '' : 's'}`
+    askToDelete({
+        title: `Delete ${what}?`,
+        message: 'The selected products will be permanently deleted.',
+        confirmLabel: `Delete ${what}`,
+        url: route('products.bulk-destroy', selectedIds.value.join(',')),
+        onSuccess: () => { selectedIds.value = [] },
+    })
+}
+
+const confirmDelete = () => {
+    router.delete(pending.value.url, {
+        preserveScroll: true,
+        onStart: () => { deleting.value = true },
+        onSuccess: pending.value.onSuccess,
+        onFinish: () => {
+            deleting.value = false
+            confirmOpen.value = false
+        },
+    })
 }
 
 const props = defineProps({
@@ -150,7 +175,7 @@ const handleSearch = (event) => {
                                 <td class="px-6 py-4 space-x-2">
                                     <Link :href="route('products.show', product.id)" class="font-medium text-gray-600 hover:underline">Show</Link>
                                     <Link :href="route('products.edit', product.id)" class="font-medium text-blue-600 hover:underline">Edit</Link>
-                                    <a href="#" class="font-medium text-red-600 hover:underline" @click.prevent="deleteRow(product.id)">Delete</a>
+                                    <a href="#" class="font-medium text-red-600 hover:underline" @click.prevent="deleteRow(product)">Delete</a>
                                 </td>
                             </tr>
                         </tbody>
@@ -162,7 +187,15 @@ const handleSearch = (event) => {
         <BulkEdit :show="showModal" 
             @close="showModal = false" 
             @updated="selectedIds = []"
-            :products="selectedProducts" 
+            :products="selectedProducts"
             :categories="categories" />
+        <ConfirmDialog
+            :show="confirmOpen"
+            :title="pending.title"
+            :message="pending.message"
+            :confirm-label="pending.confirmLabel"
+            :processing="deleting"
+            @confirm="confirmDelete"
+            @close="confirmOpen = false" />
     </AuthenticatedLayout>
 </template>

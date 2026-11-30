@@ -1,109 +1,56 @@
+<script setup>
+import { computed, watch } from 'vue';
+import IconError from './IconError.vue';
+import IconSuccess from './IconSuccess.vue';
+import IconWarning from './IconWarning.vue';
+
+const TYPES = ['success', 'warning', 'error'];
+const POSITIONS = ['bottom-left', 'bottom-right', 'top-left', 'top-right'];
+const ICONS = { success: IconSuccess, warning: IconWarning, error: IconError };
+const HIDE_AFTER_MS = 3000;
+
+const props = defineProps({
+    message: { type: String, required: true },
+    title: { type: String, default: null },
+    show: { type: Boolean, default: false },
+    type: { type: String, default: 'success', validator: (value) => ['success', 'warning', 'error'].includes(value) },
+    position: { type: String, default: 'bottom-right' },
+});
+
+const emit = defineEmits(['hide']);
+
+let hideTimer = null;
+watch(
+    () => props.show,
+    (show) => {
+        clearTimeout(hideTimer);
+        if (show) {
+            hideTimer = setTimeout(() => emit('hide'), HIDE_AFTER_MS);
+        }
+    },
+);
+
+const kind = computed(() => (TYPES.includes(props.type) ? props.type : 'success'));
+const position = computed(() => (POSITIONS.includes(props.position) ? props.position : 'bottom-right'));
+const transitionName = computed(() => (position.value.endsWith('left') ? 'ltr' : 'rtl'));
+const title = computed(() => props.title ?? kind.value.charAt(0).toUpperCase() + kind.value.slice(1));
+</script>
+
 <template>
     <transition :name="transitionName">
-      <div class="toast" :class="toastClasses" v-show="show">
-        <div class="toast-icon flex justify-center items-center">
-          <component :is="toastIcon"></component>
+        <div v-show="show" class="toast" :class="[`toast-${kind}`, position]" role="status">
+            <div class="toast-icon flex items-center justify-center">
+                <component :is="ICONS[kind]" />
+            </div>
+            <div class="toast-content">
+                <div class="toast-title">{{ title }}</div>
+                <div class="toast-message">{{ message }}</div>
+            </div>
+            <button type="button" class="toast-button" aria-label="Close notification" @click="emit('hide')">&times;</button>
         </div>
-        <div class="toast-content">
-          <div class="toast-title">{{ toastTitle }}</div>
-          <div class="toast-message">{{ message }}</div>
-        </div>
-        <button class="toast-button" @click="$emit('hide')">&times;</button>
-      </div>
     </transition>
 </template>
-  
-<script>
-  import IconError from "./IconError.vue";
-  import IconWarning from "./IconWarning.vue";
-  import IconSuccess from "./IconSuccess.vue";
-  
-  export default {
-    emits: ["hide"],
-    data: () => ({
-      timeout: null,
-    }),
-    watch: {
-      show() {
-        if (this.timeout) {
-          clearTimeout(this.timeout);
-        }
-  
-        this.timeout = setTimeout(() => {
-          this.$emit("hide");
-        }, 3000);
-      },
-    },
-    props: {
-      message: {
-        type: String,
-        required: true,
-      },
-      title: {
-        type: String,
-        default: null,
-      },
-      show: {
-        type: Boolean,
-        default: false,
-      },
-      type: {
-        type: String,
-        default: "success",
-        validator: function (value) {
-          return ["success", "warning", "error"].indexOf(value) !== -1;
-        },
-      },
-      position: {
-        type: String,
-        default: "bottom-right",
-      },
-    },
-    computed: {
-      transitionName() {
-        const transitions = {
-          "top-left": "ltr",
-          "bottom-left": "ltr",
-          "top-right": "rtl",
-          "bottom-right": "rtl",
-        };
-        return transitions[this.getPosition];
-      },
-      toastType() {
-        return `toast-${this.getType}`;
-      },
-      toastIcon() {
-        return `icon-${this.getType}`;
-      },
-      getType() {
-        return ["success", "warning", "error"].indexOf(this.type) === -1
-          ? "success"
-          : this.type;
-      },
-      getPosition() {
-        return ["bottom-left", "bottom-right", "top-left", "top-right"].indexOf(
-          this.position
-        ) === -1
-          ? "bottom-right"
-          : this.position;
-      },
-      toastClasses() {
-        return [this.toastType, this.getPosition];
-      },
-      toastTitle() {
-        return this.title
-          ? this.title
-          : this.type.charAt(0).toUpperCase() + this.type.slice(1);
-      },
-    },
-    components: {
-      IconError,
-      IconWarning,
-      IconSuccess,
-    },
-  };
-</script>
-  
+
 <style scoped>
   .toast {
     width: 400px;
