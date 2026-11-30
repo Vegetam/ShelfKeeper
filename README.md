@@ -1,58 +1,55 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# ShelfKeeper
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+ShelfKeeper is a small product catalog manager. Each user keeps their own list of products (name, brand, category, price, weight, description) and can search, sort and page through it, change the category of many products at once, or delete them in bulk.
 
-## About Laravel
+It is a single-page app built with **Laravel 13**, **Inertia.js 2** and **Vue 3**, styled with Tailwind CSS.
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+## Features
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+- Sign up, log in, password reset and profile management (Laravel Breeze)
+- Create, view, edit and delete products
+- Search by product or category name; sort by name, price or weight; pagination
+- Bulk category change and bulk delete for selected products
+- Each user can only see and change their own products
+- Prices are stored in cents and shown with two decimals (`$1,250.50`)
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+## Requirements
 
-## Learning Laravel
+- PHP 8.3+ with the `pdo_sqlite` extension enabled (SQLite is the default database)
+- Composer
+- Node.js 20.19+ or 22.12+, and npm
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
-
-In addition, [Laracasts](https://laracasts.com) contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
-
-You can also watch bite-sized lessons with real-world projects on [Laravel Learn](https://laravel.com/learn), where you will be guided through building a Laravel application from scratch while learning PHP fundamentals.
-
-## Agentic Development
-
-Laravel's predictable structure and conventions make it ideal for AI coding agents like Claude Code, Cursor, and GitHub Copilot. Install [Laravel Boost](https://laravel.com/docs/ai) to supercharge your AI workflow:
+## Getting started
 
 ```bash
-composer require laravel/boost --dev
-
-php artisan boost:install
+composer setup          # installs dependencies, creates .env and the app key, migrates, builds assets
+php artisan db:seed     # optional: 5 demo users, 10 categories, 150 products
+composer dev            # runs the Laravel server and Vite together
 ```
 
-Boost provides your agent 15+ tools and skills that help agents build Laravel applications while following best practices.
+Then open http://localhost:8000. Seeded demo users all have the password `password`; their emails are random, so either register a new account or look one up with:
 
-## Contributing
+```bash
+php artisan tinker --execute "echo App\Models\User::first()->email;"
+```
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+To use MySQL instead of SQLite, set the `DB_*` variables in `.env` and run `php artisan migrate`.
 
-## Code of Conduct
+## Tests
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+```bash
+php artisan test
+```
 
-## Security Vulnerabilities
+The feature tests cover authentication, the profile page, and products: ownership rules (a user cannot view, edit or delete another user's products, including through bulk actions), price storage and formatting, and validation.
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+## Project layout
 
-## License
-
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+| Path | What's there |
+|------|--------------|
+| `app/Http/Controllers/ProductController.php` | Product list, CRUD and bulk actions |
+| `app/Policies/ProductPolicy.php` | Ownership rules for products |
+| `app/Http/Requests/` | Validation for create/update and bulk update |
+| `resources/js/Pages/Product/` | Vue pages: list, create, edit, show, bulk edit |
+| `resources/js/Components/` | Shared components (sortable headers, pagination, toast, checkboxes) |
+| `tests/Feature/` | Feature tests |
