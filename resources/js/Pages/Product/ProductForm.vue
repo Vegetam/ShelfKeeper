@@ -1,5 +1,6 @@
 <script setup>
 import FormField from '@/Components/FormField.vue';
+import { Link } from '@inertiajs/vue3';
 
 defineProps({
     form: {
@@ -32,6 +33,10 @@ const emit = defineEmits(['submit'])
                         <option value="">Select a category</option>
                         <option v-for="category in categories" :key="category.id" :value="category.id">{{ category.name }}</option>
                     </select>
+                    <p v-if="!categories.length" class="mt-2 text-sm text-gray-600">
+                        No categories yet.
+                        <Link :href="route('categories.index')" class="font-medium text-blue-600 hover:underline">Create one first</Link>.
+                    </p>
                 </FormField>
 
                 <FormField id="price" label="Price ($)" :error="form.errors.price" class="col-span-6 sm:col-span-3" v-slot="{ field }">

@@ -35,7 +35,8 @@ class HandleInertiaRequests extends Middleware
                 'user' => $request->user(),
             ],
             'toast' => [
-                'message' => session('message')
+                'message' => session('message'),
+                'type' => session('toast_type', 'success'),
             ]
         ];
     }

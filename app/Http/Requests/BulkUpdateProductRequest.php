@@ -4,6 +4,7 @@ namespace App\Http\Requests;
 
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
 
 class BulkUpdateProductRequest extends FormRequest
 {
@@ -23,8 +24,9 @@ class BulkUpdateProductRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'category_id' => ['required', 'exists:categories,id'],
-            'product_ids' => ['required', 'array']
+            'category_id' => ['required', Rule::exists('categories', 'id')->where('user_id', $this->user()->id)],
+            'product_ids' => ['required', 'array'],
+            'product_ids.*' => ['integer'],
         ];
     }
 

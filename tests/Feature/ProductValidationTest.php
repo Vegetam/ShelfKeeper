@@ -14,9 +14,10 @@ class ProductValidationTest extends TestCase
 
     private function storeProduct(array $overrides)
     {
-        $category = Category::factory()->create();
+        $user = User::factory()->create();
+        $category = Category::factory()->for($user)->create();
 
-        return $this->actingAs(User::factory()->create())->post('/products', array_merge([
+        return $this->actingAs($user)->post('/products', array_merge([
             'name' => 'Wireless mouse',
             'brand' => 'Logitech',
             'category_id' => $category->id,

@@ -7,13 +7,20 @@ use App\Http\Requests\StoreProductRequest;
 use App\Http\Requests\UpdateProductRequest;
 use App\Http\Resources\CategoryResource;
 use App\Http\Resources\ProductResource;
-use App\Models\Category;
 use App\Models\Product;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
 
 class ProductController extends Controller
 {
+    /**
+     * The current user's categories, for the category pickers.
+     */
+    private function categoryOptions()
+    {
+        return CategoryResource::collection(auth()->user()->categories()->orderBy('name')->get());
+    }
+
     /**
      * Display a listing of the resource.
      */
@@ -44,7 +51,7 @@ class ProductController extends Controller
 
         return inertia('Product/Index', [
             'products' => ProductResource::collection($products),
-            'categories' => CategoryResource::collection(Category::orderBy('name')->get()),
+            'categories' => $this->categoryOptions(),
             'query' => (object) request()->query()
         ]);
     }
@@ -55,7 +62,7 @@ class ProductController extends Controller
     public function create()
     {
         return inertia('Product/Create', [
-            'categories' => CategoryResource::collection(Category::orderBy('name')->get())
+            'categories' => $this->categoryOptions()
         ]);
     }
 
@@ -91,7 +98,7 @@ class ProductController extends Controller
         Gate::authorize('update', $product);
 
         return inertia('Product/Edit', [
-            'categories' => CategoryResource::collection(Category::orderBy('name')->get()),
+            'categories' => $this->categoryOptions(),
             'product' => ProductResource::make($product)
         ]);
     }
@@ -101,8 +108,7 @@ class ProductController extends Controller
      */
     public function update(UpdateProductRequest $request, Product $product)
     {
-        Gate::authorize('update', $product);
-
+        // Ownership is checked in UpdateProductRequest::authorize().
         $product->update($request->validated());
 
         return redirect()

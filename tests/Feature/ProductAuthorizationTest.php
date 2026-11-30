@@ -14,10 +14,10 @@ class ProductAuthorizationTest extends TestCase
 
     private function productOwnedBy(User $user, ?Category $category = null): Product
     {
-        return Product::factory()->create([
-            'user_id' => $user->id,
-            'category_id' => ($category ?? Category::factory()->create())->id,
-        ]);
+        return Product::factory()
+            ->for($user)
+            ->for($category ?? Category::factory()->for($user))
+            ->create();
     }
 
     private function validPayload(Category $category): array
@@ -121,10 +121,12 @@ class ProductAuthorizationTest extends TestCase
     public function test_bulk_update_only_updates_the_users_own_products(): void
     {
         $me = User::factory()->create();
-        $oldCategory = Category::factory()->create();
-        $newCategory = Category::factory()->create();
+        $other = User::factory()->create();
+        $oldCategory = Category::factory()->for($me)->create();
+        $newCategory = Category::factory()->for($me)->create();
+        $theirCategory = Category::factory()->for($other)->create();
         $mine = $this->productOwnedBy($me, $oldCategory);
-        $theirs = $this->productOwnedBy(User::factory()->create(), $oldCategory);
+        $theirs = $this->productOwnedBy($other, $theirCategory);
 
         $this->actingAs($me)
             ->patch('/products/bulk/update', [
@@ -134,6 +136,6 @@ class ProductAuthorizationTest extends TestCase
             ->assertRedirect('/products');
 
         $this->assertSame($newCategory->id, $mine->fresh()->category_id);
-        $this->assertSame($oldCategory->id, $theirs->fresh()->category_id);
+        $this->assertSame($theirCategory->id, $theirs->fresh()->category_id);
     }
 }

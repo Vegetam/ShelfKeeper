@@ -17,7 +17,7 @@ class ProductPriceTest extends TestCase
     public function test_price_with_cents_is_stored_without_losing_the_cents(): void
     {
         $user = User::factory()->create();
-        $category = Category::factory()->create();
+        $category = Category::factory()->for($user)->create();
 
         $this->actingAs($user)->post('/products', [
             'name' => 'Wireless mouse',
@@ -44,11 +44,10 @@ class ProductPriceTest extends TestCase
     public function test_product_page_shows_price_with_two_decimals(float|int $price, string $expected): void
     {
         $user = User::factory()->create();
-        $product = Product::factory()->create([
-            'user_id' => $user->id,
-            'category_id' => Category::factory()->create()->id,
-            'price' => $price,
-        ]);
+        $product = Product::factory()
+            ->for($user)
+            ->for(Category::factory()->for($user))
+            ->create(['price' => $price]);
 
         $this->actingAs($user)
             ->get("/products/{$product->id}")

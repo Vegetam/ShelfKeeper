@@ -48,6 +48,9 @@ router.on('finish', () => {
                                 <NavLink :href="route('products.index')" :active="route().current('products.*')">
                                     Products
                                 </NavLink>
+                                <NavLink :href="route('categories.index')" :active="route().current('categories.*')">
+                                    Categories
+                                </NavLink>
                             </div>
                         </div>
 
@@ -158,6 +161,9 @@ router.on('finish', () => {
                         <ResponsiveNavLink :href="route('products.index')" :active="route().current('products.*')">
                             Products
                         </ResponsiveNavLink>
+                        <ResponsiveNavLink :href="route('categories.index')" :active="route().current('categories.*')">
+                            Categories
+                        </ResponsiveNavLink>
                     </div>
 
                     <!-- Responsive Settings Options -->
@@ -210,7 +216,7 @@ router.on('finish', () => {
             :message="$page.props.toast.message || ''"
             :show="showingToast"
             @hide="showingToast = false"
-            type="success"
+            :type="$page.props.toast.type || 'success'"
             position="bottom-right"
         />
     </div>
