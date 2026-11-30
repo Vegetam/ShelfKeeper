@@ -9,6 +9,8 @@ use App\Http\Resources\CategoryResource;
 use App\Http\Resources\ProductResource;
 use App\Models\Category;
 use App\Models\Product;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Gate;
 
 class ProductController extends Controller
 {
@@ -62,7 +64,7 @@ class ProductController extends Controller
      */
     public function store(StoreProductRequest $request)
     {
-        $request->user()->products()->create($request->all());
+        $request->user()->products()->create($request->validated());
 
         return redirect()
             ->route('products.index')
@@ -74,6 +76,8 @@ class ProductController extends Controller
      */
     public function show(Product $product)
     {
+        Gate::authorize('view', $product);
+
         return inertia('Product/Show', [
             'product' => ProductResource::make($product)
         ]);
@@ -84,6 +88,8 @@ class ProductController extends Controller
      */
     public function edit(Product $product)
     {
+        Gate::authorize('update', $product);
+
         return inertia('Product/Edit', [
             'categories' => CategoryResource::collection(Category::orderBy('name')->get()),
             'product' => ProductResource::make($product)
@@ -95,6 +101,8 @@ class ProductController extends Controller
      */
     public function update(UpdateProductRequest $request, Product $product)
     {
+        Gate::authorize('update', $product);
+
         $product->update($request->validated());
 
         return redirect()
@@ -107,6 +115,8 @@ class ProductController extends Controller
      */
     public function destroy(Product $product)
     {
+        Gate::authorize('delete', $product);
+
         $product->delete();
 
         return redirect()
@@ -117,10 +127,12 @@ class ProductController extends Controller
     /**
      * Remove the specified resource from storage.
      */
-    public function bulkDestroy(string $ids)
+    public function bulkDestroy(Request $request, string $ids)
     {
-        $ids = explode(',', $ids);
-        Product::destroy($ids);
+        $request->user()
+            ->products()
+            ->whereIn('id', explode(',', $ids))
+            ->delete();
 
         return redirect()
             ->route('products.index')
@@ -132,7 +144,9 @@ class ProductController extends Controller
      */
     public function bulkUpdate(BulkUpdateProductRequest $request)
     {
-        Product::whereIn('id', $request->product_ids)
+        $request->user()
+            ->products()
+            ->whereIn('id', $request->product_ids)
             ->update([
                 'category_id' => $request->category_id
             ]);

@@ -17,7 +17,7 @@ const emit = defineEmits(['update:modelValue'])
 
 const proxyChecked = computed({
     get() {
-        return props.modelValue.length === props.rows.length
+        return props.rows.length > 0 && props.modelValue.length === props.rows.length
     },
     set(val) {
         const checked = []

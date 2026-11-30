@@ -28,6 +28,7 @@ const navigate = () => {
     let sortDir = sortBy.charAt(0)
     sortBy = !sortBy || sortDir === '-' ? props.name : `-${props.name}`
     urlParams.set('sort_by', sortBy)
+    urlParams.delete('page') // a new sort order starts from the first page
     const params = Object.fromEntries(urlParams.entries())
     router.get(route(route().current()), params)
 }

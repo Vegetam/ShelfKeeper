@@ -49,15 +49,15 @@ const emit = defineEmits(['submit'])
                 <div class="col-span-6 sm:col-span-3">
                     <label for="price" class="block mb-2 text-sm font-medium"
                         :class="{ 'text-gray-900': !form.errors.price, 'text-red-700': form.errors.price }">Price</label>
-                    <input type="number" name="price" v-model="form.price" id="price" 
+                    <input type="number" step="0.01" min="0" name="price" v-model="form.price" id="price"
                         class="shadow-sm border text-sm rounded-lg focus:ring-blue-600 focus:border-blue-600 block w-full p-2.5"
                         :class="{ 'bg-red-50 border-red-500 text-red-900': form.errors.price, 'bg-gray-50 border-gray-300 text-gray-900': !form.errors.price}">
                     <div class="font-sm text-red-500 mt-2" v-if="form.errors.price">{{ form.errors.price }}</div>
                 </div>
                 <div class="col-span-6 sm:col-span-3">
-                    <label for="stocks" class="block mb-2 text-sm font-medium"
+                    <label for="weight" class="block mb-2 text-sm font-medium"
                         :class="{ 'text-gray-900': !form.errors.weight, 'text-red-700': form.errors.weight }">Weight</label>
-                    <input type="number" name="stocks" v-model="form.weight" id="stocks" 
+                    <input type="number" step="0.01" min="0" name="weight" v-model="form.weight" id="weight"
                         class="shadow-sm border text-sm rounded-lg focus:ring-blue-600 focus:border-blue-600 block w-full p-2.5"
                         :class="{ 'bg-red-50 border-red-500 text-red-900': form.errors.weight, 'bg-gray-50 border-gray-300 text-gray-900': !form.errors.weight}">
                     <div class="font-sm text-red-500 mt-2" v-if="form.errors.weight">{{ form.errors.weight }}</div>

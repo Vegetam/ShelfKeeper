@@ -52,9 +52,12 @@ const selectedProducts = computed(() => {
 })
 
 const handleSearch = (event) => {
-    router.get(route('products.index'), {
-        search: event.target.value
-    })
+    const params = { search: event.target.value }
+    // keep the current sort order when searching
+    if (props.query.sort_by) {
+        params.sort_by = props.query.sort_by
+    }
+    router.get(route('products.index'), params)
 }
 </script>
 

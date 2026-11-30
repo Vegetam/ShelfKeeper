@@ -23,11 +23,11 @@ class StoreProductRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'name' => ['required', 'string', 'min:10'],
-            'brand' => ['required', 'string', 'min:5'],
+            'name' => ['required', 'string', 'max:255'],
+            'brand' => ['required', 'string', 'max:255'],
             'category_id' => ['required', 'exists:categories,id'],
-            'price' => ['required', 'numeric'],
-            'weight' => ['required', 'numeric'],
+            'price' => ['required', 'numeric', 'min:0'],
+            'weight' => ['required', 'numeric', 'min:0'],
             'description' => ['required', 'string']
         ];
     }
@@ -38,11 +38,4 @@ class StoreProductRequest extends FormRequest
             'category_id' => 'Category'
         ];
     }
-
-    // public function prepareForValidation()
-    // {
-    //     $this->merge([
-    //         'price' => $this->price * 100
-    //     ]);
-    // }
 }
